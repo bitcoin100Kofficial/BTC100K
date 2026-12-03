@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC100K 터미널</title>
+<meta name="description" content="실시간 코인 차트 터미널. 차트·호가·체결·청산을 한 화면에서.">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+  // Apply saved theme before first paint to avoid a flash.
+  try { if (localStorage.getItem('k100.theme') === 'light') document.documentElement.classList.add('lt'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="splash"><div class="sp-logo"><span>₿</span></div></div>
+
+<div class="tv">
+  <header class="top" role="toolbar">
+    <div class="brand" title="BTC100K">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="var(--acc)"/><path d="M9 6v12M15 6v12M6 10h12M6 14h12" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+
+    <button class="symb" id="sym-btn" type="button" data-t-title="symSearch">
+      <span class="coin" id="sym-coin">B</span><b id="sym-name">BTC</b><small id="sym-sub">USDT Perp</small>
+      <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <div class="px"><b id="px-last">-</b><span id="px-chg">-</span></div>
+
+    <div class="sep"></div>
+    <div class="ints" id="tfs"></div>
+    <div class="sep"></div>
+
+    <div class="dd">
+      <button class="tb" id="ctype-btn" type="button" data-t-title="chartType"><span id="ctype-name"></span></button>
+      <div class="menu" id="ctype-menu" hidden></div>
+    </div>
+    <div class="dd">
+      <button class="tb" id="ind-btn" type="button">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M2 15l5-6 4 3 7-8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-t="indicators">지표</span>
+      </button>
+      <div class="menu" id="ind-menu" hidden></div>
+    </div>
+
+    <div class="grow"></div>
+
+    <div class="dd">
+      <button class="tb clk-b" id="clk-btn" type="button" data-t-title="timezone"><b id="clk-t">--:--:--</b><small id="clk-z"></small></button>
+      <div class="menu" id="clk-menu" hidden></div>
+    </div>
+    <div class="sep"></div>
+    <button class="tb ico" id="theme-btn" type="button" data-t-title="theme">
+      <svg viewBox="0 0 20 20" width="16" height="16"><path d="M15 12.5A6.5 6.5 0 017.5 5a6.5 6.5 0 108 7.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button class="tb ico" id="shot-btn" type="button" data-t-title="screenshot">
+      <svg viewBox="0 0 20 20" width="16" height="16"><rect x="2" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 5l1-2h4l1 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button class="tb ico" id="full-btn" type="button" data-t-title="fullscreen">
+      <svg viewBox="0 0 20 20" width="16" height="16"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </header>
+
+  <div class="main">
+    <div class="center">
+      <div id="chart">
+        <div class="lg" id="lg"></div>
+      </div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+      <div class="bottom" role="toolbar">
+        <div id="ranges" class="ranges"></div>
+        <div class="grow"></div>
+        <span class="live" id="live"><i></i><span data-t="live">실시간</span></span>
+        <div class="sep"></div>
+        <button class="tb" id="sc-pct" type="button" data-t-title="pctScale">%</button>
+        <button class="tb" id="sc-log" type="button" data-t-title="logScale">log</button>
+        <div class="sep"></div>
+        <span class="lang-sw"><button type="button" data-l="en">EN</button><button type="button" data-l="ko">한국어</button></span>
+      </div>
+    </div>
+
+    <div class="rsz" id="rsz"></div>
+
+    <aside class="right" id="right">
+      <section class="pane" id="p-watch">
+        <div class="ph"><span data-t="watchlist">리스트</span><small id="ls-n"></small></div>
+        <div class="srch">
+          <svg viewBox="0 0 20 20" width="14" height="14"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+          <input id="wl-q" type="search" data-t-ph="searchSymbol" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="ls-sub" id="ls-sub"></div>
+        <div class="pbody"><table class="wl"><thead><tr>
+          <th data-k="name" data-t="colSymbol">종목</th><th data-k="last" data-t="colLast">현재가</th><th data-k="pct" data-t="colPct">일봉</th><th data-k="vol" data-t="colVol">거래대금</th>
+        </tr></thead><tbody id="wl"></tbody></table></div>
+      </section>
+
+      <section class="pane" id="p-book" hidden>
+        <div class="ph"><span data-t="orderbook">호가</span><small>Binance · 20</small></div>
+        <div class="bk-wrap">
+          <div class="ob">
+            <div class="ob-h"><span data-t="price">가격</span><span data-t="qty">수량</span><span data-t="total">누적</span></div>
+            <div class="ob-side ask" id="ob-ask"></div>
+            <div class="ob-mid"><b id="ob-last">-</b><small id="ob-spread"></small></div>
+            <div class="ob-side bid" id="ob-bid"></div>
+          </div>
+          <div class="ob">
+            <div class="bk-sec" data-t="trades">체결</div>
+            <div class="ob-h"><span data-t="price">가격</span><span data-t="qty">수량</span><span data-t="time">시간</span></div>
+            <div class="trs" id="trs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-liq" hidden>
+        <div class="ph"><span data-t="liquidations">청산</span><small data-t="liqSub">바이낸스 · 모든 코인</small></div>
+        <div class="lf-hd"><b id="lf-tot">$0</b><small data-t="since">접속 후 합계</small><span id="lf-ls"></span></div>
+        <div class="tp-h"><span data-t="coin">코인</span><span data-t="price">가격</span><span data-t="amount">금액</span><span data-t="time">시간</span></div>
+        <div class="pbody" id="liq-list"><div class="empty" data-t="waiting">기다리는 중…</div></div>
+      </section>
+
+      <section class="pane" id="p-info" hidden>
+        <div class="ph"><span data-t="marketInfo">시장 정보</span></div>
+        <div class="pbody" id="info-body"></div>
+      </section>
+    </aside>
+
+    <nav class="rbar" id="rbar"></nav>
+  </div>
+</div>
+
+<div class="dlg" id="sym-dlg" hidden>
+  <div class="dlg-box">
+    <div class="dlg-h"><b data-t="symSearch">종목 찾기</b><button class="x" type="button" data-close>×</button></div>
+    <input id="sym-q" type="search" data-t-ph="searchSymbol" autocomplete="off" spellcheck="false">
+    <div class="sym-list" id="sym-list"></div>
+  </div>
+</div>
+
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
