@@ -60,7 +60,8 @@ python3 -m http.server 8000   # → http://localhost:8000
 | 과거 데이터 무한 스크롤 | 차트 왼쪽 끝에 가까워지면 `endTime`으로 이전 봉을 더 불러옴 |
 | 시간봉 | 1분, 3분, 5분, 15분, 30분, 1시간, 4시간, 1일, 1주, 1달 |
 | 기간 버튼 | 1일, 5일, 1개월, 3개월, 1년, 전체(알맞은 시간봉으로 자동 전환) |
-| 지표 | 거래량, MA20, MA50, EMA200, 볼린저 밴드, VWAP, RSI(아래 창), MACD(아래 창) |
+| **BTC100K Signal** | 여러 시간봉 추세 리본(띠·중심선·빠른 선), 롱/숏 신호 동그라미, ⚡ 바닥 반전, ▼ 고점 반전, 성적표(추세, 펀딩비, 신호별 횟수와 적중률). 원본 Bong Signal은 서버에서 계산해 알고리즘이 공개되지 않으므로, 같은 화면 구성에 자체 알고리즘을 씀 (`js/signal.js` 맨 위 설명 참고) |
+| 지표 | 이동평균선 5줄(SMA 9·20·60·100·200, 기본으로 켜짐), 볼린저 밴드, 일목균형표, 지그재그, VWAP, RSI, MACD, 스토캐스틱, 거래량, CVD, 펀딩비, 미결제약정(OI). 묶음별 설명이 있는 지표 창에서 켜고 끔 |
 | 범례 | 마우스 위치의 OHLC, 등락, 거래량, 지표 값 |
 | 리스트 | 전체 USDT 무기한 종목, 실시간 가격 깜빡임, 정렬, 검색, 즐겨찾기(★), 카테고리(전체/즐겨찾기/메이저/상승/하락) |
 | 호가와 체결 | 20단계 호가, 누적 막대, 스프레드, 실시간 체결(10만 달러 넘는 큰 체결은 강조) |
@@ -73,7 +74,8 @@ python3 -m http.server 8000   # → http://localhost:8000
 index.html            화면 뼈대
 css/style.css         테마 변수와 레이아웃
 js/i18n.js            한국어/영어 사전
-js/indicators.js      SMA, EMA, BB, RSI, MACD, VWAP, 하이킨 아시 계산
+js/indicators.js      SMA, EMA, BB, RSI, MACD, VWAP, ATR, 일목, 지그재그, 스토캐스틱, CVD, 하이킨 아시
+js/signal.js          BTC100K Signal 계산과 그리기 (Lightweight Charts primitive)
 js/app.js             차트, 데이터, WebSocket, 화면 동작
 vendor/               Lightweight Charts (Apache-2.0, TradingView)
 ```

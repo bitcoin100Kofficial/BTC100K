@@ -18,28 +18,38 @@
   const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000 };
   const RANGES = [['1d', 'r1d', '5m', 86400], ['5d', 'r5d', '15m', 5 * 86400], ['1m', 'r1m', '1h', 30 * 86400], ['3m', 'r3m', '4h', 90 * 86400], ['1y', 'r1y', '1d', 365 * 86400], ['all', 'rall', '1w', 0]];
   const CTYPES = ['candles', 'hollow', 'heikin', 'bars', 'line', 'area'];
+  // Indicator catalog: group, i18n name/description keys.
   const INDS = {
-    vol: { name: () => t('volume'), group: 'overlays' },
-    ma20: { name: () => 'MA 20', group: 'overlays', color: '#f5c542' },
-    ma50: { name: () => 'MA 50', group: 'overlays', color: '#8c8cff' },
-    ema200: { name: () => 'EMA 200', group: 'overlays', color: '#ff8a3d' },
-    bb: { name: () => 'Bollinger 20, 2', group: 'overlays', color: '#5fa8ff' },
-    vwap: { name: () => 'VWAP', group: 'overlays', color: '#d97df0' },
-    rsi: { name: () => 'RSI 14', group: 'panes', color: '#b28dff' },
-    macd: { name: () => 'MACD 12, 26, 9', group: 'panes', color: '#5fa8ff' },
+    sig: { group: 'gSig', name: 'iSig', desc: 'dSig', color: '#81d8d0' },
+    ma: { group: 'gTrend', name: 'iMa', desc: 'dMa', color: '#81d8d0' },
+    bb: { group: 'gTrend', name: 'iBb', desc: 'dBb', color: '#a8e6e0' },
+    ichi: { group: 'gTrend', name: 'iIchi', desc: 'dIchi', color: '#5b8dff' },
+    zz: { group: 'gTrend', name: 'iZz', desc: 'dZz', color: '#ffd54f' },
+    vwap: { group: 'gTrend', name: 'iVwap', desc: 'dVwap', color: '#d97df0' },
+    rsi: { group: 'gOsc', name: 'iRsi', desc: 'dRsi', color: '#81d8d0' },
+    macd: { group: 'gOsc', name: 'iMacd', desc: 'dMacd', color: '#5fa8ff' },
+    stoch: { group: 'gOsc', name: 'iStoch', desc: 'dStoch', color: '#81d8d0' },
+    vol: { group: 'gMkt', name: 'volume', desc: 'dVol' },
+    cvd: { group: 'gMkt', name: 'iCvd', desc: 'dCvd', color: '#81d8d0' },
+    fund: { group: 'gMkt', name: 'iFund', desc: 'dFund', color: '#81d8d0' },
+    oi: { group: 'gMkt', name: 'iOi', desc: 'dOi', color: '#ffa726' },
   };
+  // Default moving-average set: length, type, color (null = theme foreground).
+  const MA_LINES = [[9, 'sma', '#f06292'], [20, 'sma', '#81d8d0'], [60, 'sma', '#ffa726'], [100, 'sma', null], [200, 'sma', '#9575cd']];
+  // Binance openInterestHist periods by chart timeframe.
+  const OI_PERIOD = { '1m': '5m', '3m': '5m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '1d', '1M': '1d' };
   const MAJORS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT', 'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'SUIUSDT', 'TRXUSDT', 'TONUSDT'];
   const COIN_COLORS = { BTC: '#f7931a', ETH: '#8c8cff', SOL: '#14f195', XRP: '#d1d4dc', DOGE: '#c2a633', BNB: '#f3ba2f', ADA: '#3c6ae0', AVAX: '#e84142', LINK: '#2a5ada', SUI: '#4da2ff' };
   const TZS = ['local', 'UTC', 'Asia/Seoul', 'Asia/Tokyo', 'Europe/London', 'America/New_York'];
 
   // ---------- config (persisted) ----------
-  const DEF = { sym: 'BTCUSDT', tf: '1h', ctype: 'candles', inds: { vol: true, ma20: true, ma50: false, ema200: false, bb: false, vwap: false, rsi: false, macd: false }, tz: 'local', pane: 'watch', rightW: 340, favs: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], wlSort: ['vol', -1], wlCat: 'all', scale: 0 };
+  const DEF = { sym: 'BTCUSDT', tf: '1h', ctype: 'candles', inds: { sig: true, ma: true, vol: true, bb: false, ichi: false, zz: false, vwap: false, rsi: false, macd: false, stoch: false, cvd: false, fund: false, oi: false }, tz: 'local', pane: 'watch', rightW: 340, favs: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], wlSort: ['vol', -1], wlCat: 'all', scale: 0 };
   let cfg;
-  try { cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('k100.cfg') || '{}')); cfg.inds = Object.assign({}, DEF.inds, cfg.inds); } catch (e) { cfg = structuredClone(DEF); }
+  try { cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('k100.cfg2') || '{}')); cfg.inds = Object.assign({}, DEF.inds, cfg.inds); } catch (e) { cfg = structuredClone(DEF); }
   const qs = new URLSearchParams(location.search);
   if (/^[A-Z0-9]{3,20}$/.test((qs.get('symbol') || '').toUpperCase())) cfg.sym = qs.get('symbol').toUpperCase();
   if (TFS.includes(qs.get('tf'))) cfg.tf = qs.get('tf');
-  const save = () => { try { localStorage.setItem('k100.cfg', JSON.stringify(cfg)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem('k100.cfg2', JSON.stringify(cfg)); } catch (e) {} };
 
   // ---------- helpers ----------
   const symInfo = new Map(); // symbol -> { base, prec, tick, qtyPrec }
@@ -97,6 +107,7 @@
   const upC = () => css('--up'), dnC = () => css('--down');
 
   const buildMain = () => {
+    detachSignal();
     if (mainSeries) chart.removeSeries(mainSeries);
     const up = upC(), dn = dnC(), p = precOf(cfg.sym), tick = (symInfo.get(cfg.sym) || {}).tick || 0.01;
     const priceFormat = { type: 'custom', minMove: tick, formatter: v => v.toLocaleString('en-US', { minimumFractionDigits: p, maximumFractionDigits: p }) };
@@ -113,56 +124,132 @@
   const view = () => (cfg.ctype === 'heikin' ? window.IND.heikin(bars) : bars);
   const toMain = b => (cfg.ctype === 'line' || cfg.ctype === 'area' ? { time: b.time, value: b.close } : { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
 
+  // Snap an external timestamp (sec) to the bar that contains it.
+  const snapToBar = t => {
+    let lo = 0, hi = bars.length - 1;
+    if (hi < 0 || t < bars[0].time) return null;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= t) lo = m; else hi = m - 1; }
+    return bars[lo].time;
+  };
+  const snapSeries = pts => { const m = new Map(); for (const p of pts) { const t = snapToBar(p.time); if (t != null) m.set(t, p.value); } return [...m].map(([time, value]) => ({ time, value })); };
+
+  let ext = { fund: [], oi: [] };
+  const loadExt = async () => {
+    const my = loadToken, sym = cfg.sym;
+    const jobs = [];
+    if (cfg.inds.fund) jobs.push(getJSON(`${REST}/fapi/v1/fundingRate?symbol=${sym}&limit=1000`).then(r => { ext.fund = r.map(x => ({ time: Math.floor(x.fundingTime / 1000), value: +x.fundingRate * 100 })); }).catch(() => {}));
+    if (cfg.inds.oi) jobs.push(getJSON(`${REST}/futures/data/openInterestHist?symbol=${sym}&period=${OI_PERIOD[cfg.tf]}&limit=500`).then(r => { ext.oi = r.map(x => ({ time: Math.floor(x.timestamp / 1000), value: +x.sumOpenInterestValue })); }).catch(() => {}));
+    await Promise.all(jobs);
+    if (my === loadToken) refreshIndicators(true);
+  };
+
+  // BTC100K Signal overlay + scorecard.
+  let sigOverlay = null, sigRes = null, sigPulse = null;
+  const sigColors = () => ({ up: css('--up'), dn: css('--down'), neu: '#8e9099', fast: '#ffeb3b', long: '#ff9800', short: '#f06292', bolt: '#ffd600', top: '#f06292' });
+  const detachSignal = () => { if (sigOverlay && mainSeries) { try { mainSeries.detachPrimitive(sigOverlay); } catch (e) {} } sigOverlay = null; sigRes = null; clearInterval(sigPulse); $('#score').hidden = true; };
+  const refreshSignal = () => {
+    if (!cfg.inds.sig || !bars.length) return;
+    if (!sigOverlay) { sigOverlay = new window.SIGNAL.Overlay(sigColors); mainSeries.attachPrimitive(sigOverlay); }
+    const v = view();
+    sigRes = window.SIGNAL.compute(v, TF_SEC[cfg.tf], { evalHours: Math.max(1, TF_SEC[cfg.tf] * 24 / 3600) });
+    sigOverlay.setData(v, sigRes);
+    clearInterval(sigPulse);
+    if (sigRes.marks.some(m => m.live)) sigPulse = setInterval(() => sigOverlay && sigOverlay.req && sigOverlay.req(), 80);
+    renderScore();
+  };
+  const renderScore = () => {
+    const tb = $('#score');
+    if (!sigRes) { tb.hidden = true; return; }
+    tb.hidden = false;
+    const tr = sigRes.trend, C = sigColors();
+    const fr = markData && markData.s === cfg.sym ? +markData.r * 100 : null;
+    const row = (k, label, col) => { const s = sigRes.score[k]; return `<tr><td style="color:${col}">${label}</td><td>${s.n}</td><td>${s.n ? Math.round(s.hit / s.n * 100) + '%' : '-'}</td></tr>`; };
+    tb.innerHTML = `<tr><td class="h" colspan="3">${t('iSig')} ${t('scTitle')}</td></tr>
+      <tr><td class="k">${t('scTrend')}</td><td colspan="2" style="color:${tr > 0 ? C.up : tr < 0 ? C.dn : C.neu}">${t(tr > 0 ? 'scUp' : tr < 0 ? 'scDn' : 'scNeu')}</td></tr>
+      <tr><td class="k">${t('funding')}</td><td colspan="2" class="${fr == null ? '' : fr >= 0 ? 'up' : 'down'}">${fr == null ? '-' : fr.toFixed(4) + '%'}</td></tr>
+      <tr><td class="k">${t('scSig')}</td><td class="k">${t('scN')}</td><td class="k">${sigRes.evalBars}${t('scHit')}</td></tr>
+      ${row('long', '● ' + t('scLong'), C.long)}${row('short', '● ' + t('scShort'), C.short)}${row('bolt', '⚡ ' + t('scBolt'), C.bolt)}${row('top', '▼ ' + t('scTop'), C.top)}`;
+  };
+
   const buildIndicators = () => {
     indSeries.forEach(x => chart.removeSeries(x.series));
     indSeries = [];
-    const I = window.IND, up = upC(), dn = dnC();
-    const line = (key, color, calc, pane = 0, extra = {}) => {
-      const s = chart.addSeries(LWC.LineSeries, { color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: pane > 0, crosshairMarkerVisible: false, ...extra }, pane);
-      indSeries.push({ key, series: s, calc });
+    detachSignal();
+    const I = window.IND, up = upC(), dn = dnC(), fg = css('--fg');
+    const add = (key, type, opts, calc, pane = 0, color, extra = {}) => {
+      const s = chart.addSeries(type, { priceLineVisible: false, lastValueVisible: pane > 0, ...opts }, pane);
+      indSeries.push({ key, series: s, calc, color, ...extra });
       return s;
     };
+    const line = (key, color, calc, pane = 0, opts = {}, extra = {}) => add(key, LWC.LineSeries, { color, lineWidth: 1.5, crosshairMarkerVisible: false, ...opts }, calc, pane, color, extra);
     const on = cfg.inds;
     if (on.vol) {
-      const s = chart.addSeries(LWC.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }, 0);
+      const s = add('vol', LWC.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false }, bs => bs.map(b => ({ time: b.time, value: b.volume, color: alpha(b.close >= b.open ? up : dn, 0.45) })), 0, null, { raw: true, noLegend: true });
       s.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      indSeries.push({ key: 'vol', series: s, calc: bs => bs.map(b => ({ time: b.time, value: b.volume, color: alpha(b.close >= b.open ? up : dn, 0.45) })) });
     }
-    if (on.ma20) line('ma20', INDS.ma20.color, bs => I.sma(bs, 20));
-    if (on.ma50) line('ma50', INDS.ma50.color, bs => I.sma(bs, 50));
-    if (on.ema200) line('ema200', INDS.ema200.color, bs => I.ema(bs, 200));
+    if (on.ma) for (const [len, type, col] of MA_LINES) line('ma', col || fg, bs => (type === 'ema' ? I.ema(bs, len) : I.sma(bs, len)), 0, { lineWidth: 1 }, { sub: String(len) });
     if (on.bb) {
       const c = INDS.bb.color;
-      line('bb', alpha(c, 0.9), bs => I.bb(bs).up, 0, { lineWidth: 1 });
+      line('bb', c, bs => I.bb(bs).up, 0, { lineWidth: 1 });
       line('bb', alpha(c, 0.6), bs => I.bb(bs).mid, 0, { lineWidth: 1, lineStyle: 2 });
-      line('bb', alpha(c, 0.9), bs => I.bb(bs).lo, 0, { lineWidth: 1 });
+      line('bb', c, bs => I.bb(bs).lo, 0, { lineWidth: 1 });
+    }
+    if (on.ichi) {
+      const ich = bs => I.ichimoku(bs, TF_SEC[cfg.tf]);
+      line('ichi', '#5b8dff', bs => ich(bs).tenkan, 0, { lineWidth: 1 }, { full: true });
+      line('ichi', '#f0564a', bs => ich(bs).kijun, 0, { lineWidth: 1 }, { full: true });
+      line('ichi', '#66bb6a', bs => ich(bs).lag, 0, { lineWidth: 1 }, { full: true });
+      line('ichi', alpha(up, 0.7), bs => ich(bs).a, 0, { lineWidth: 1 }, { full: true });
+      line('ichi', alpha(dn, 0.7), bs => ich(bs).b, 0, { lineWidth: 1 }, { full: true });
+    }
+    if (on.zz) {
+      const s = line('zz', INDS.zz.color, bs => I.zigzag(bs).map(p => ({ time: p.time, value: p.value })), 0, { lineWidth: 2 }, { full: true, noLegend: true });
+      indSeries[indSeries.length - 1].markers = LWC.createSeriesMarkers(s, []);
+      indSeries[indSeries.length - 1].markCalc = bs => { const z = I.zigzag(bs); return z.map((p, k) => ({ time: p.time, position: p.hi ? 'aboveBar' : 'belowBar', shape: 'circle', size: 0.1, color: INDS.zz.color, text: k ? `${fmtP(p.value)} (${fmtPct((p.value - z[k - 1].value) / z[k - 1].value * 100)})` : fmtP(p.value) })); };
     }
     if (on.vwap) line('vwap', INDS.vwap.color, bs => I.vwap(bs));
     let pane = 1;
+    const sub = () => pane++;
     if (on.rsi) {
       const s = line('rsi', INDS.rsi.color, bs => I.rsi(bs), pane, { priceFormat: { type: 'price', precision: 1, minMove: 0.1 } });
       s.createPriceLine({ price: 70, color: css('--faint'), lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
       s.createPriceLine({ price: 30, color: css('--faint'), lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
-      pane++;
+      sub();
     }
     if (on.macd) {
-      const h = chart.addSeries(LWC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane);
-      indSeries.push({ key: 'macd', series: h, calc: bs => I.macd(bs).hist.map(p => ({ ...p, color: alpha(p.value >= 0 ? up : dn, 0.6) })) });
+      add('macd', LWC.HistogramSeries, { lastValueVisible: false }, bs => I.macd(bs).hist.map(p => ({ ...p, color: alpha(p.value >= 0 ? up : dn, 0.6) })), pane, null, { noLegend: true });
       line('macd', '#5fa8ff', bs => I.macd(bs).line, pane);
       line('macd', '#ff8a3d', bs => I.macd(bs).signal, pane);
-      pane++;
+      sub();
     }
-    chart.panes().forEach((p, i) => { if (i > 0) p.setHeight(110); });
+    if (on.stoch) {
+      const s = line('stoch', up, bs => I.stoch(bs).k, pane, { priceFormat: { type: 'price', precision: 1, minMove: 0.1 } });
+      line('stoch', '#f27a9e', bs => I.stoch(bs).d, pane);
+      s.createPriceLine({ price: 80, color: css('--faint'), lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+      s.createPriceLine({ price: 20, color: css('--faint'), lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+      sub();
+    }
+    if (on.cvd) { line('cvd', INDS.cvd.color, bs => I.cvd(bs), pane, { priceFormat: { type: 'volume' } }, { raw: true, full: true }); sub(); }
+    if (on.fund) {
+      add('fund', LWC.HistogramSeries, { priceFormat: { type: 'price', precision: 4, minMove: 0.0001 } }, () => snapSeries(ext.fund).map(p => ({ ...p, color: p.value >= 0 ? up : dn })), pane, up, { full: true, ext: true });
+      sub();
+    }
+    if (on.oi) { add('oi', LWC.AreaSeries, { lineColor: INDS.oi.color, topColor: alpha(INDS.oi.color, 0.25), bottomColor: alpha(INDS.oi.color, 0), lineWidth: 1.5, priceFormat: { type: 'volume' } }, () => snapSeries(ext.oi), pane, INDS.oi.color, { full: true, ext: true }); sub(); }
+    chart.panes().forEach((p, i) => { if (i > 0) p.setHeight(100); });
     refreshIndicators(true);
+    if (on.fund || on.oi) loadExt();
   };
 
   const refreshIndicators = full => {
     const v = view();
     for (const x of indSeries) {
-      const data = x.calc(x.key === 'vol' ? bars : v);
-      if (full) x.series.setData(data);
+      if (x.ext && !full) continue;
+      const data = x.calc(x.raw ? bars : v);
+      if (full || x.full) x.series.setData(data);
       else if (data.length) x.series.update(data[data.length - 1]);
+      if (x.markers) x.markers.setMarkers(x.markCalc(v));
     }
+    refreshSignal();
   };
 
   const setAll = () => {
@@ -171,7 +258,7 @@
     renderLegend();
   };
 
-  const parseK = k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] });
+  const parseK = k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5], tb: +k[9] || 0 });
 
   const loadBars = async (range) => {
     const my = ++loadToken;
@@ -214,7 +301,7 @@
   let rafPending = false;
   const onKline = k => {
     if (k.s !== cfg.sym || k.i !== cfg.tf || !bars.length) return;
-    const b = { time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v };
+    const b = { time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v, tb: +k.V || 0 };
     const last = bars[bars.length - 1];
     if (b.time === last.time) bars[bars.length - 1] = b;
     else if (b.time > last.time) bars.push(b);
@@ -240,12 +327,19 @@
     const prev = v[idx - 1] || b, ch = b.close - prev.close, cls = ch >= 0 ? 'up' : 'down';
     const vol = bars[idx] ? bars[idx].volume : 0;
     let indHtml = '';
-    const seen = new Set();
-    for (const x of indSeries) {
-      if (x.key === 'vol' || seen.has(x.key)) continue;
-      seen.add(x.key);
-      const vals = indSeries.filter(y => y.key === x.key).map(y => { const d = param && param.seriesData ? param.seriesData.get(y.series) : null; const val = d ? d.value : (y.series.data().slice(-1)[0] || {}).value; return val == null ? '-' : val.toFixed(x.key === 'rsi' ? 1 : precOf(cfg.sym)); });
-      indHtml += `<div class="ind"><em style="color:${INDS[x.key].color}">${INDS[x.key].name()}</em>${vals.join(' ')}</div>`;
+    const keys = [...new Set(indSeries.filter(x => !x.noLegend).map(x => x.key))];
+    for (const key of keys) {
+      const vals = indSeries.filter(y => y.key === key && !y.noLegend).map(y => {
+        const d = param && param.seriesData ? param.seriesData.get(y.series) : null;
+        const val = d ? d.value : (y.series.data().slice(-1)[0] || {}).value;
+        const txt = val == null ? '-' : ['rsi', 'stoch'].includes(key) ? val.toFixed(1) : key === 'fund' ? val.toFixed(4) + '%' : ['cvd', 'oi'].includes(key) ? fmtQ(val) : fmtP(val);
+        return `<span style="color:${y.color}">${y.sub ? `<small>${y.sub}</small> ` : ''}${txt}</span>`;
+      });
+      indHtml += `<div class="ind"><em>${t(INDS[key].name)}</em>${vals.join(' ')}</div>`;
+    }
+    if (cfg.inds.sig && sigRes) {
+      const tr = sigRes.trend, C = sigColors();
+      indHtml = `<div class="ind"><em>${t('iSig')}</em><span style="color:${tr > 0 ? C.up : tr < 0 ? C.dn : C.neu}">${t(tr > 0 ? 'scUp' : tr < 0 ? 'scDn' : 'scNeu')}</span></div>` + indHtml;
     }
     $('#lg').innerHTML = `<div class="r1"><b>${baseOf(cfg.sym)}USDT · ${tfLabel(cfg.tf)} · Binance</b></div>
       <div class="ohlc"><i>O <span class="${cls}">${fmtP(b.open)}</span></i><i>H <span class="${cls}">${fmtP(b.high)}</span></i><i>L <span class="${cls}">${fmtP(b.low)}</span></i><i>C <span class="${cls}">${fmtP(b.close)}</span></i><i class="${cls}">${ch >= 0 ? '+' : ''}${fmtP(ch)} (${fmtPct(prev.close ? ch / prev.close * 100 : 0)})</i>${cfg.inds.vol ? `<i>Vol ${fmtQ(vol)}</i>` : ''}</div>${indHtml}`;
@@ -333,18 +427,26 @@
     m.innerHTML = '';
     for (const c of CTYPES) { const b = el('button', c === cfg.ctype ? 'on' : '', t(c)); b.onclick = () => { cfg.ctype = c; save(); $('#ctype-name').textContent = t(c); buildMain(); buildIndicators(); setAll(); closeMenus(); }; m.append(b); }
   });
-  $('#ind-btn').onclick = () => toggleMenu('#ind-menu', m => {
-    m.innerHTML = '';
-    for (const g of ['overlays', 'panes']) {
-      m.append(el('div', 'mh', t(g)));
-      for (const [k, d] of Object.entries(INDS)) {
-        if (d.group !== g) continue;
-        const b = el('button', cfg.inds[k] ? 'on' : '', d.name());
-        b.onclick = e => { e.stopPropagation(); cfg.inds[k] = !cfg.inds[k]; b.classList.toggle('on', cfg.inds[k]); save(); buildIndicators(); renderLegend(); };
-        m.append(b);
+  // Indicator picker dialog (grouped, searchable, with descriptions).
+  const indDlg = $('#ind-dlg');
+  const renderIndList = () => {
+    const q = $('#ind-q').value.trim().toLowerCase();
+    const box = $('#ind-list'); box.innerHTML = '';
+    for (const g of ['gSig', 'gTrend', 'gOsc', 'gMkt']) {
+      const items = Object.entries(INDS).filter(([k, d]) => d.group === g && (!q || (t(d.name) + ' ' + t(d.desc)).toLowerCase().includes(q)));
+      if (!items.length) continue;
+      box.append(el('div', 'ig-h', t(g)));
+      for (const [k, d] of items) {
+        const row = el('button', 'ig-r' + (cfg.inds[k] ? ' on' : ''), `<span><b>${t(d.name)}</b><small>${t(d.desc)}</small></span><i class="sw"></i>`);
+        row.type = 'button';
+        row.onclick = () => { cfg.inds[k] = !cfg.inds[k]; row.classList.toggle('on', cfg.inds[k]); save(); buildIndicators(); renderLegend(); };
+        box.append(row);
       }
     }
-  });
+  };
+  $('#ind-btn').onclick = () => { closeMenus(); indDlg.hidden = false; $('#ind-q').value = ''; renderIndList(); $('#ind-q').focus(); };
+  $('#ind-q').oninput = renderIndList;
+  indDlg.onclick = e => { if (e.target === indDlg || e.target.closest('[data-close]')) indDlg.hidden = true; };
   $('#clk-btn').onclick = () => toggleMenu('#clk-menu', m => {
     m.innerHTML = '';
     for (const z of TZS) { const b = el('button', z === cfg.tz ? 'on' : '', z === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone + ' (local)' : z); b.onclick = () => { cfg.tz = z; save(); closeMenus(); tickClock(); chart.applyOptions({}); chart.timeScale().applyOptions({}); setAll(); }; m.append(b); }
@@ -530,7 +632,7 @@
   // ---------- market info ----------
   let infoTimer;
   let markData = null;
-  const onMark = m => { markData = m; if (cfg.pane === 'info') renderInfo(); };
+  const onMark = m => { markData = m; if (cfg.pane === 'info') renderInfo(); if (sigRes) renderScore(); };
   let infoCache = {};
   const loadInfo = async () => {
     clearTimeout(infoTimer);
@@ -591,8 +693,8 @@
   // Typing a letter anywhere opens symbol search (like desktop terminals).
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { closeMenus(); closeDlg(); return; }
-    if (/^[a-zA-Z]$/.test(e.key) && dlg.hidden) { e.preventDefault(); openDlg(e.key.toUpperCase()); }
+    if (e.key === 'Escape') { closeMenus(); closeDlg(); indDlg.hidden = true; return; }
+    if (/^[a-zA-Z]$/.test(e.key) && dlg.hidden && indDlg.hidden) { e.preventDefault(); openDlg(e.key.toUpperCase()); }
   });
 
   // ---------- boot ----------

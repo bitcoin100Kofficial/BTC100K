@@ -219,3 +219,29 @@ table.wl { width: 100%; border-collapse: collapse; font-size: 12px; }
   #clk-btn, #shot-btn, .symb small, .px span { display: none; }
   .lang-sw, #sc-log { display: none; }
 }
+
+/* indicator dialog */
+.dlg-q, #ind-q { margin: 0 14px 8px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg2); outline: none; }
+#ind-q:focus { border-color: var(--acc); }
+.ind-list { overflow: auto; flex: 1; padding-bottom: 8px; }
+.ig-h { padding: 12px 14px 4px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.ig-r { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 14px; text-align: left; }
+.ig-r:hover { background: var(--hover); }
+.ig-r span { display: flex; flex-direction: column; gap: 2px; }
+.ig-r small { color: var(--muted); font-size: 12px; }
+.ig-r .sw { flex: none; width: 30px; height: 18px; border-radius: 99px; background: var(--line2); position: relative; transition: background .15s; }
+.ig-r .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); transition: transform .15s; }
+.ig-r.on .sw { background: var(--acc); }
+.ig-r.on .sw::after { transform: translateX(12px); background: var(--bg); }
+
+/* legend extras */
+.lg .ind em { color: var(--muted); }
+.lg .ind small { opacity: .7; font-size: 10px; }
+
+/* signal scorecard */
+.sc { position: absolute; right: 70px; top: 8px; z-index: 6; border-collapse: collapse; font: 11px var(--mono); background: color-mix(in srgb, var(--panel2) 88%, transparent); border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; backdrop-filter: blur(4px); }
+.sc td { padding: 3px 9px; text-align: right; white-space: nowrap; }
+.sc td:first-child { text-align: left; }
+.sc td.h { font: 600 12px var(--body); text-align: left; padding-top: 6px; border-bottom: 1px solid var(--line); }
+.sc td.k { color: var(--muted); }
+@media (max-width: 760px) { .sc { display: none; } }
